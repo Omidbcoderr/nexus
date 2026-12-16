@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>NEXUS Resource Manager</title>
+<meta name="claude:search" content="NEXUS is a customizable resource management web app with login, personal dashboard, resource graphs, data entry, analysis, team groups that share datasets, documents, messaging and a customer questions desk. It has an aurora glass look with switchable color themes and works on desktop and mobile. Resembles an admin dashboard or inventory tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--a:#00e5ff;--b:#8a5cff;--bg:#0a0c18;--card:#ffffff10;--ln:#ffffff1f;--t:#eef1ff;--m:#97a0c0;color-scheme:dark;box-sizing:border-box}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef0fb;--card:#ffffffb0;--ln:#2a2a6020;--t:#161633;--m:#556;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0a0c18;--card:#ffffff10;--ln:#ffffff1f;--t:#eef1ff;--m:#97a0c0}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 40% at 20% 20%,var(--a),transparent),radial-gradient(40% 40% at 80% 30%,var(--b),transparent),radial-gradient(35% 35% at 50% 90%,color-mix(in srgb,var(--a) 50%,var(--b)),transparent);opacity:.28;filter:blur(60px);animation:dr 18s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translate(4%,3%) rotate(8deg) scale(1.1)}}
+.grad{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;backdrop-filter:blur(14px)}
+.c h3{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+input,select,textarea{width:100%;background:#ffffff0d;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;color:var(--t);font:inherit;margin:4px 0}
+select option{color:#111}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offset:1px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--a),var(--b));transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 22px color-mix(in srgb,var(--a) 45%,transparent)}
+button.g{background:var(--card);border:1px solid var(--ln);color:var(--t)}button.d{background:#ff4d6d}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:min(420px,100%)}.box h1{font-size:34px;margin:0}.tabs{display:flex;gap:6px;margin:16px 0 8px}.tabs button{flex:1}
+.err{color:#ff6b86;min-height:20px;font-size:13px}.meter{height:5px;border-radius:5px;background:var(--ln);overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4d6d,#ffc933,#2de08a);transition:width .25s}
+#app{display:flex;min-height:100vh}
+aside{width:230px;flex:none;padding:20px 14px;position:sticky;top:0;height:100vh;border-right:1px solid var(--ln);background:var(--card);backdrop-filter:blur(14px)}
+.lg{font-size:24px;font-weight:900;margin:0 8px 18px}
+.nv{display:flex;gap:10px;width:100%;text-align:left;background:none;color:var(--m);margin:2px 0;font-weight:600}.nv:hover{transform:none;box-shadow:none;color:var(--t)}.nv.on{color:#fff;background:linear-gradient(90deg,var(--a),var(--b))}
+main{flex:1;min-width:0;padding:26px;max-width:1150px;margin:auto;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h2{margin:0 0 4px;font-size:28px}.sub{color:var(--m);margin:0 0 20px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kp b{display:block;font-size:30px}.kp span{color:var(--m);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:170px}.bars div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--m)}
+.bars i{width:100%;border-radius:8px 8px 0 0;background:linear-gradient(var(--a),var(--b));transition:height .6s;min-height:3px}.bars span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.dn{width:130px;height:130px;border-radius:50%;margin:auto;-webkit-mask:radial-gradient(circle 42px,transparent 98%,#000 100%);mask:radial-gradient(circle 42px,transparent 98%,#000 100%)}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--ln);margin:2px;font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:left;font-size:14px}th{color:var(--m);font-size:12px}
+td form{display:flex;gap:6px}td input{margin:0;padding:6px 8px;width:90px}td button{padding:6px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.pb{height:8px;border-radius:8px;background:var(--ln);overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b))}
+pre{white-space:pre-wrap;background:#0006;color:#dfe;padding:12px;border-radius:10px;font-size:13px;overflow:auto}.qa{padding:8px 0;border-bottom:1px solid var(--ln)}.qa p{margin:2px 0}
+.mini{display:flex;align-items:flex-end;gap:2px;height:36px}.mini i{flex:1;background:var(--a);border-radius:2px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9}#toast.on{opacity:1}
+#bn{display:none}.badge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;z-index:5;font-size:12px;padding:4px 10px;border-radius:99px;background:#ffb02e;color:#000;font-weight:700}
+@media(max-width:820px){aside{display:none}main{padding:16px 14px 100px}h2{font-size:23px}
+#bn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:4;overflow-x:auto;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--ln);backdrop-filter:blur(18px)}
+#bn button{flex:0 0 auto;background:none;color:var(--m);padding:6px 12px;font-size:11px;display:flex;flex-direction:column;align-items:center}#bn button.on{background:linear-gradient(90deg,var(--a),var(--b));color:#fff}#bn span{font-size:18px}}
+</style></head><body>
+<div id="auth"><div class="c box"><h1 class="grad">◆ NEXUS</h1><p class="sub">Secure resource management. Your data, your dashboard.</p>
+<div class="tabs"><button class="g" id="tl">Login</button><button class="g" id="tr">Create account</button></div>
+<form id="af"><input name="u" placeholder="Username" autocomplete="username" required maxlength="20"><input name="p" id="pw" type="password" placeholder="Password" autocomplete="current-password" required maxlength="64">
+<div class="meter" id="mt" hidden><i></i></div><div class="err" id="er"></div><button style="width:100%" id="sb">Login</button></form>
+<p class="sub" style="margin:12px 0 0;font-size:12px">Passwords are salted and hashed by the C++ backend. Registration needs 10+ characters with upper, lower, digit and symbol.</p></div></div>
+<div id="app" hidden><aside id="sd"></aside><main id="mn"></main><nav id="bn"></nav></div><div id="toast"></div><div class="badge" id="bd" hidden>Demo mode: not connected to the C++ server</div>
+<script>
+var S=null,tok='',demo=false,view='dash',reg=false,D=null;
+var NAV=[['dash','◈','Dashboard'],['res','▤','Resources'],['ana','◔','Analysis'],['team','⚇','Teams'],['doc','❏','Documents'],['msg','✉','Messages'],['cus','☺','Customers'],['set','⚙','Settings']];
+var TH={Cyber:['#00e5ff','#8a5cff'],Sunset:['#ff9a3c','#ff3c8e'],Forest:['#3cff9a','#00a8ff'],Rose:['#ff5c93','#b45cff']},PAL=['#00e5ff','#8a5cff','#ff3c8e','#ffb02e','#2de08a','#4d8dff'];
+function $(i){return document.getElementById(i)}function E(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function f(n){return Math.round(n*100)/100}function toast(m,bad){var t=$('toast');t.textContent=m;t.style.background=bad?'#c4223f':'#111';t.className='on';setTimeout(function(){t.className=''},2200)}
+/* ---------- API layer: real C++ server first, in-browser demo if unreachable ---------- */
+async function api(p,d){
+ if(!demo){try{var r=await fetch(p,{method:d?'POST':'GET',headers:{'Content-Type':'application/x-www-form-urlencoded','Authorization':'Bearer '+tok},body:d?new URLSearchParams(d).toString():undefined});
+  var j=await r.json();if(!r.ok)throw new Error(j.error||'Error');return j}catch(e){if(e instanceof TypeError||e instanceof SyntaxError){demo=true;$('bd').hidden=false}else throw e}}
+ return mock(p,d||{})}
+function chk(d){if(!/^\w{3,20}$/.test(d.u))return'Username: 3-20 letters, digits or _';if(d.p&&!(d.p.length>=10&&/[A-Z]/.test(d.p)&&/[a-z]/.test(d.p)&&/\d/.test(d.p)&&/\W|_/.test(d.p)))return'Password needs 10+ chars with upper, lower, digit and symbol'}
+function mock(p,d){
+ if(p=='/api/passwd'){var e0=chk({u:'abc',p:d.np});if(e0)throw new Error(e0);return{ok:1}}if(p=='/api/export')return{users:[JSON.parse(JSON.stringify(D))]};
+ if(p=='/api/register'){var e=chk(d);if(e)throw new Error(e);return{ok:1}}
+ if(p=='/api/login'){if(!/^\w{3,20}$/.test(d.u)||!d.p)throw new Error('Invalid credentials');D=D||{res:[{n:'Steel beams',t:'Material',q:240},{n:'Forklifts',t:'Equipment',q:12},{n:'Site crew',t:'People',q:48},{n:'Q1 budget',t:'Budget',q:180},{n:'Cement bags',t:'Material',q:95}],types:['Material','Equipment','People','Budget'],groups:[{name:'logistics',members:['maya_k']}],inbox:[],msgs:[{from:'maya_k',to:d.u,text:'Welcome to NEXUS!'}],cust:[{name:'Acme Corp',qs:[{q:'Can you forecast our Q2 steel demand?',a:''},{q:'Send last month stock summary',a:'Attached in Documents.'}]}]};D.user=d.u;D.groups[0].members.push(d.u)}
+ var o;if(p=='/api/res')D.res.push({n:d.name,t:d.type,q:+d.qty});else if(p=='/api/resdel')D.res.splice(+d.i,1);else if(p=='/api/resedit')D.res[+d.i].q=+d.qty;else if(p=='/api/type')D.types.push(d.name);
+ else if(p=='/api/group'){o=D.groups.filter(function(g){return g.name==d.name})[0];if(!o){if(d.join=='1')throw new Error('No such group');D.groups.push({name:d.name,members:[D.user]})}else if(o.members.indexOf(D.user)<0)o.members.push(D.user)}
+ else if(p=='/api/send')D.inbox.unshift({from:D.user,name:d.name,scope:d.scope,group:d.group,v:D.res.map(function(x){return x.q})});else if(p=='/api/msg')D.msgs.push({from:D.user,to:d.to,text:d.text});
+ else if(p=='/api/cust')D.cust.push({name:d.name,qs:[]});else{o=D.cust.filter(function(c){return c.name==d.name})[0];if(p=='/api/ask')o.qs.push({q:d.q,a:''});if(p=='/api/answer')o.qs.filter(function(q){return!q.a})[0].a=d.a}
+ return JSON.parse(JSON.stringify(D))}
+async function go(p,fm,ev){ev.preventDefault();try{S=Object.assign(S,await api(p,Object.fromEntries(new FormData(fm))));render();toast('Done')}catch(e){toast(e.message,1)}}
+async function act(p,d){try{S=Object.assign(S,await api(p,d));render();toast('Done')}catch(e){toast(e.message,1)}}
+/* ---------- helpers ---------- */
+function st(){var v=S.res.map(function(x){return x.q}),n=v.length,s=v.reduce(function(a,b){return a+b},0),m=n?s/n:0;return{n:n,s:s,m:m,lo:n?Math.min.apply(0,v):0,hi:n?Math.max.apply(0,v):0,sd:n?Math.sqrt(v.reduce(function(a,b){return a+(b-m)*(b-m)},0)/n):0}}
+function byT(){var o={};S.res.forEach(function(x){o[x.t]=(o[x.t]||0)+x.q});return o}
+function kp(l,v){return'<div class="c kp" style="display:block;margin:0"><b class="grad">'+v+'</b><span>'+l+'</span></div>'}
+function bars(a){var mx=Math.max.apply(0,a.map(function(x){return x.q}).concat([1]));return a.length?'<div class="bars">'+a.map(function(x){return'<div title="'+E(x.n)+'"><i style="height:'+x.q/mx*100+'%"></i><span>'+E(x.n)+'</span></div>'}).join('')+'</div>':'<p class="sub">No resources yet.</p>'}
+function donut(){var o=byT(),t=0,k=Object.keys(o),a=0,g=[];k.forEach(function(x){t+=o[x]});if(!t)return'<p class="sub">No data.</p>';k.forEach(function(x,i){var e=a+o[x]/t*100;g.push(PAL[i%6]+' '+a+'% '+e+'%');a=e});
+ return'<div class="dn" style="background:conic-gradient('+g.join(',')+')"></div><p style="text-align:center">'+k.map(function(x,i){return'<span class="tag" style="border-color:'+PAL[i%6]+'">'+E(x)+'</span>'}).join('')+'</p>'}
+function opts(a){return a.map(function(x){return'<option>'+E(x)+'</option>'}).join('')}
+function fm(p,inner){return'<form onsubmit="go(\''+p+'\',this,event)">'+inner+'</form>'}
+function hid(n,v){return'<input type="hidden" name="'+n+'" value="'+E(v)+'">'}
+function mini(v){var m=Math.max.apply(0,v.concat([1]));return'<div class="mini">'+v.slice(0,40).map(function(x){return'<i style="height:'+x/m*100+'%"></i>'}).join('')+'</div>'}
+function report(){var s=st(),t='NEXUS RESOURCE REPORT - '+S.user+'\nGenerated: '+new Date().toLocaleString()+'\n\n';S.res.forEach(function(x){t+=x.n+' ('+x.t+'): '+x.q+'\n'});return t+'\nTOTAL: '+f(s.s)+'\nMEAN: '+f(s.m)+'  MIN: '+s.lo+'  MAX: '+s.hi+'  STDDEV: '+f(s.sd)+'\nOpen customer requests: '+open()+'\n'}
+function open(){return S.cust.reduce(function(a,c){return a+c.qs.filter(function(q){return!q.a}).length},0)}
+/* ---------- views ---------- */
+var V={
+dash:function(){var s=st();return'<h2>Welcome, <span class="grad">'+E(S.user)+'</span></h2><p class="sub">Your live resource command center.</p><div class="kp">'+kp('Total quantity',f(s.s))+kp('Resources',s.n)+kp('Average',f(s.m))+kp('Open requests',open())+'</div><div class="g2"><div class="c" style="grid-column:span 2"><h3>Resource graph</h3>'+bars(S.res)+'</div><div class="c"><h3>By type</h3>'+donut()+'</div></div><div class="g2"><div class="c"><h3>Latest messages</h3>'+(S.msgs.slice(-3).reverse().map(function(m){return'<p><b>'+E(m.from)+'</b>: '+E(m.text)+'</p>'}).join('')||'<p class="sub">None.</p>')+'</div><div class="c"><h3>Groups</h3>'+(S.groups.map(function(g){return'<span class="tag">'+E(g.name)+' · '+g.members.length+'</span>'}).join('')||'<p class="sub">No groups yet.</p>')+'</div></div>'},
+res:function(){return'<h2>Resources</h2><p class="sub">Add, edit and organise everything you manage.</p><div class="g2"><div class="c"><h3>Data entry</h3>'+fm('/api/res','<input name="name" placeholder="Resource name" required maxlength="30"><select name="type">'+opts(S.types)+'</select><input name="qty" type="number" min="0" step="any" placeholder="Quantity" required><button>Add resource</button>')+'</div><div class="c"><h3>Entry types</h3><p>'+S.types.map(function(t){return'<span class="tag">'+E(t)+'</span>'}).join('')+'</p>'+fm('/api/type','<input name="name" placeholder="New type" required maxlength="20"><button class="g">Add type</button>')+'</div></div><div class="c" style="overflow:auto"><h3>Manage resources</h3><table><tr><th>Name</th><th>Type</th><th>Quantity</th><th></th></tr>'+S.res.map(function(x,i){return'<tr><td>'+E(x.n)+'</td><td>'+E(x.t)+'</td><td><form onsubmit="go(\'/api/resedit\',this,event)">'+hid('i',i)+'<input name="qty" type="number" min="0" step="any" value="'+x.q+'"><button>Save</button></form></td><td><button class="d" onclick="act(\'/api/resdel\',{i:'+i+'})">Delete</button></td></tr>'}).join('')+'</table></div>'},
+ana:function(){var s=st(),o=byT();return'<h2>Analysis</h2><p class="sub">Statistics across all your resources.</p><div class="kp">'+kp('Count',s.n)+kp('Sum',f(s.s))+kp('Mean',f(s.m))+kp('Min',s.lo)+kp('Max',s.hi)+kp('Std. deviation',f(s.sd))+'</div><div class="c"><h3>Share by type</h3>'+Object.keys(o).map(function(k){var p=s.s?o[k]/s.s*100:0;return'<p style="margin:10px 0 2px">'+E(k)+' <b>'+f(o[k])+'</b> ('+f(p)+'%)</p><div class="pb"><i style="width:'+p+'%"></i></div>'}).join('')+'</div>'},
+team:function(){return'<h2>Teams</h2><p class="sub">Create groups and send datasets locally or wide-area.</p><div class="g2"><div class="c"><h3>Create or join</h3>'+fm('/api/group','<input name="name" placeholder="Group name" required maxlength="20"><select name="join"><option value="0">Create group</option><option value="1">Join existing</option></select><button>Go</button>')+'</div><div class="c"><h3>Send my dataset</h3>'+fm('/api/send','<select name="group">'+opts(S.groups.map(function(g){return g.name}))+'</select><input name="name" placeholder="Dataset name" required maxlength="30"><select name="scope"><option value="local">Local</option><option value="wide">Wide area</option></select><button>Send</button>')+'</div></div><div class="g2"><div class="c"><h3>My groups</h3>'+S.groups.map(function(g){return'<p><b>'+E(g.name)+'</b><br>'+g.members.map(function(m){return'<span class="tag">'+E(m)+'</span>'}).join('')+'</p>'}).join('')+'</div><div class="c"><h3>Received datasets</h3>'+(S.inbox.map(function(d){var s=d.v.reduce(function(a,b){return a+b},0);return'<p><b>'+E(d.name)+'</b> from '+E(d.from)+' <span class="tag">'+E(d.scope)+' · '+E(d.group)+'</span><br><small>n='+d.v.length+' sum='+f(s)+' mean='+f(d.v.length?s/d.v.length:0)+'</small>'+mini(d.v)+'</p>'}).join('')||'<p class="sub">Nothing received yet.</p>')+'</div></div>'},
+doc:function(){return'<h2>Documents</h2><p class="sub">Analyzed resource reports.</p><div class="c"><h3>Resource report</h3><pre>'+E(report())+'</pre><button onclick="dl()">Download .txt</button></div>'},
+msg:function(){return'<h2>Messages</h2><p class="sub">Get in touch with other resource managers.</p><div class="g2"><div class="c"><h3>New message</h3>'+fm('/api/msg','<input name="to" placeholder="Their username" required maxlength="20"><textarea name="text" rows="3" placeholder="Message" required maxlength="300"></textarea><button>Send</button>')+'</div><div class="c"><h3>Conversation</h3>'+(S.msgs.slice().reverse().map(function(m){return'<div class="qa"><b>'+E(m.from)+'</b> → '+E(m.to)+'<p>'+E(m.text)+'</p></div>'}).join('')||'<p class="sub">No messages.</p>')+'</div></div>'},
+cus:function(){return'<h2>Customers</h2><p class="sub">Answer questions and analytical requests.</p><div class="c" style="margin-bottom:14px"><h3>Add customer</h3>'+fm('/api/cust','<div class="row"><input name="name" placeholder="Customer name" required maxlength="40"><button>Add</button></div>')+'</div>'+S.cust.map(function(c){var o=c.qs.filter(function(q){return!q.a}).length;return'<div class="c" style="margin-bottom:14px"><h3>'+E(c.name)+' · '+o+' open</h3>'+c.qs.map(function(q){return'<div class="qa"><p><b>Q:</b> '+E(q.q)+'</p><p>'+(q.a?'<b>A:</b> '+E(q.a):'<span class="tag">awaiting answer</span>')+'</p></div>'}).join('')+fm('/api/ask','<div class="row">'+hid('name',c.name)+'<input name="q" placeholder="Log a question or analytics request" required maxlength="300"><button class="g">Log</button></div>')+(o?fm('/api/answer',hid('name',c.name)+'<textarea name="a" rows="2" placeholder="Answer the oldest open request" required maxlength="600"></textarea><button>Answer</button>'):'')+'</div>'}).join('')},
+set:function(){return'<h2>Settings</h2><p class="sub">Make it yours.</p><div class="g2"><div class="c"><h3>Theme</h3><div class="row">'+Object.keys(TH).map(function(k){return'<button onclick="theme(\''+k+'\')" style="background:linear-gradient(90deg,'+TH[k][0]+','+TH[k][1]+')">'+k+'</button>'}).join('')+'</div></div><div class="c"><h3>Account</h3><p>Signed in as <b>'+E(S.user)+'</b>.</p><p class="sub">Mode: '+(demo?'in-browser demo':'live C++ backend')+'</p><button class="d" onclick="out()">Log out</button></div></div><div class="g2"><div class="c"><h3>Change password</h3>'+fm('/api/passwd','<input name="op" type="password" placeholder="Current password" autocomplete="current-password" required maxlength="64"><input name="np" type="password" placeholder="New password (10+, upper, lower, digit, symbol)" autocomplete="new-password" required maxlength="64"><button>Update password</button>')+'</div><div class="c"><h3>Admin export</h3><p class="sub">The first account ever created is the admin. Downloads every user\'s data as JSON. Password hashes are never included.</p><button class="g" onclick="exp()">Export all data</button></div></div>'}};
+function save(n,t,ty){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty||'text/plain'}));a.download=n;a.click()}
+function dl(){save('nexus_report.txt',report())}
+async function exp(){try{save('nexus_export.json',JSON.stringify(await api('/api/export'),null,2),'application/json');toast('Export downloaded')}catch(e){toast(e.message,1)}}
+function theme(k){var r=document.documentElement.style;r.setProperty('--a',TH[k][0]);r.setProperty('--b',TH[k][1]);try{localStorage.setItem('nx',k)}catch(e){}}
+function render(){var n=NAV.map(function(x){return'<button class="nv'+(x[0]==view?' on':'')+'" onclick="view=\''+x[0]+'\';render()"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join('');$('sd').innerHTML='<div class="lg grad">◆ NEXUS</div>'+n;$('bn').innerHTML=n.replace(/class="nv/g,'class="');$('mn').innerHTML=V[view]();scrollTo(0,0)}
+async function out(){try{await api('/api/logout',{})}catch(e){}S=null;tok='';$('app').hidden=true;$('auth').hidden=false}
+/* ---------- auth ---------- */
+function mode(r){reg=r;$('sb').textContent=r?'Create account':'Login';$('mt').hidden=!r;$('er').textContent='';$('pw').autocomplete=r?'new-password':'current-password'}
+$('tl').onclick=function(){mode(false)};$('tr').onclick=function(){mode(true)};
+$('pw').oninput=function(){var p=this.value,s=(p.length>=10)+/[A-Z]/.test(p)+/[a-z]/.test(p)+/\d/.test(p)+/\W|_/.test(p);$('mt').firstChild.style.width=s*20+'%'};
+$('af').onsubmit=async function(e){e.preventDefault();var d=Object.fromEntries(new FormData(this));$('er').textContent='';
+ try{if(reg){await api('/api/register',d);toast('Account created. Logging in...')}var j=await api('/api/login',d);tok=j.token||'';S=j;view='dash';$('auth').hidden=true;$('app').hidden=false;this.reset();render()}catch(x){$('er').textContent=x.message}};
+try{var k=localStorage.getItem('nx');if(k&&TH[k])theme(k)}catch(e){}
+</script></body></html>
